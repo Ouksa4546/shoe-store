@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Your Shopping Cart — SoleMate{% endblock %}
+
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">Your Shopping Cart</h1>
+
+{% if cart|length > 0 %}
+<div class="rounded-lg border border-slate-200 overflow-x-auto">
+    <table class="w-full text-left border-collapse">
+        <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+            <tr>
+                <th class="py-3 px-4">Product</th>
+                <th class="py-3 px-4">Unit Price</th>
+                <th class="py-3 px-4">Quantity</th>
+                <th class="py-3 px-4">Subtotal</th>
+                <th class="py-3 px-4 text-right">Remove</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 text-sm">
+            {% for item in cart %}
+            {% with product=item.product %}
+            <tr>
+                <td class="py-4 px-4 font-medium">
+                    <a href="{{ product.get_absolute_url }}" class="hover:text-indigo-600">{{ product.name }}</a>
+                </td>
+                <td class="py-4 px-4">${{ item.price }}</td>
+                <td class="py-4 px-4">
+                    <form action="{% url 'store:cart_add' product.id %}" method="post" class="inline-flex items-center gap-2">
+                        {% csrf_token %}
+                        <input type="hidden" name="override" value="True">
+                        <input type="number" name="quantity" value="{{ item.quantity }}" min="1" max="{{ product.stock }}"
+                               class="w-16 rounded border border-slate-300 px-2 py-1 text-sm">
+                        <button type="submit" class="text-xs font-medium text-indigo-600 hover:underline">Update</button>
+                    </form>
+                </td>
+                <td class="py-4 px-4 font-semibold">${{ item.total_price }}</td>
+                <td class="py-4 px-4 text-right">
+                    <form action="{% url 'store:cart_remove' product.id %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="text-slate-400 hover:text-red-600 font-bold">&times;</button>
+                    </form>
+                </td>
+            </tr>
+            {% endwith %}
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <a href="{% url 'store:product_list' %}" class="text-sm font-medium text-slate-600 hover:text-indigo-600">
+        &larr; Continue Shopping
+    </a>
+    <div class="text-right">
+        <p class="text-lg font-bold text-slate-900">Grand Total: ${{ cart.get_total_price }}</p>
+        <a href="{% url 'store:checkout' %}" class="mt-3 inline-block rounded-lg bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">
+            Proceed to Checkout &rarr;
+        </a>
+    </div>
+</div>
+{% else %}
+<div class="rounded-lg border border-slate-200 bg-slate-50 p-8 text-center">
+    <p class="text-slate-600 mb-4">Your shopping cart is currently empty.</p>
+    <a href="{% url 'store:product_list' %}" class="inline-block rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">
+        Browse Shoes
+    </a>
+</div>
+{% endif %}
+{% endblock %}

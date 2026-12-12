@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order.id }} Confirmed — SoleMate{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto rounded-lg border border-slate-200 p-8 text-center">
+    <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 font-bold text-xl">
+        &#10003;
+    </div>
+    <h1 class="text-2xl font-bold text-slate-900">Thank you, {{ order.full_name }}!</h1>
+    <p class="mt-2 text-sm text-slate-600">
+        Your order <strong>#{{ order.id }}</strong> has been received and is currently <strong>{{ order.get_status_display }}</strong>.
+    </p>
+
+    <div class="mt-6 rounded-lg bg-slate-50 border border-slate-200 p-4 text-left text-sm">
+        <p class="font-semibold mb-2">Items Ordered:</p>
+        <ul class="space-y-1 text-slate-600">
+            {% for item in order.items.all %}
+            <li class="flex justify-between">
+                <span>{{ item.quantity }}x {{ item.product.name }}</span>
+                <span>${{ item.subtotal }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+        <div class="mt-3 pt-3 border-t border-slate-200 flex justify-between font-bold text-slate-900">
+            <span>Total Paid / Due</span>
+            <span>${{ order.total_cost }}</span>
+        </div>
+    </div>
+
+    <a href="{% url 'store:product_list' %}"
+       class="mt-6 inline-block rounded-lg bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">
+        Continue Shopping
+    </a>
+</div>
+{% endblock %}
